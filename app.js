@@ -24,7 +24,7 @@ const I = {
 const S = {
   needs: D.NEEDS.map((n) => ({ ...n })), decided: [...D.DECIDED], running: Object.fromEntries(D.WS.map((w) => [w.id, true])),
   inboxSel: null, inboxFilter: "all", tlRange: 1, rOpen: { td: true }, rMore: false, spOn: Object.fromEntries(D.WS.map((w) => [w.id, true])),
-  spRange: "month", agentSel: {}, agentAuto: {}, agentPaused: {}, logs: JSON.parse(JSON.stringify(D.ROOM_LOG)), replies: {},
+  spRange: "month", needsHidden: (() => { try { return !!localStorage.getItem("nx-needs-hidden"); } catch (_) { return false; } })(), agentSel: {}, agentAuto: {}, agentPaused: {}, logs: JSON.parse(JSON.stringify(D.ROOM_LOG)), replies: {},
 };
 const needCount = (ws) => S.needs.filter((n) => n.ws === ws).length;
 let cleanup = [];
@@ -55,9 +55,6 @@ function viewHome(el) {
   el.innerHTML = `
   <div class="viewport" id="viewport"><div class="stage" id="stage">
     <img class="art" src="assets/city.webp" srcset="assets/city-1400.webp 1400w, assets/city.webp 2581w" sizes="(max-width: 860px) 1400px, 100vw" alt="A night-time city map. Nexus sits at the centre, joined by glowing roads to five districts: Trading, Social, Network, Learn and Ladder.">
-    <svg class="flows" viewBox="0 0 2581 1386" preserveAspectRatio="none" aria-hidden="true">${W.map((w) => {
-      const C = D.CORE, mx = (C.x + w.x) / 2 + (w.y - C.y) * .12, my = (C.y + w.y) / 2 - (w.x - C.x) * .06;
-      return `<path class="flow" id="f-${w.id}" d="M${C.x} ${C.y} Q${mx} ${my} ${w.x} ${w.y}" stroke="rgb(${w.c})"/>`; }).join("")}</svg>
     ${life()}
     <div class="vignette"></div>
     <div class="core" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -69,7 +66,8 @@ function viewHome(el) {
     <section class="hero"><div class="date" id="date">–</div><h1 class="big"><b id="needN">${S.needs.length}</b> <span id="needW">need you</span></h1><p class="sub" id="subline"></p></section>
     <div class="top"><div class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg>Paper mode</div>
       <div class="pill spend"><span>AI spend <b>$0.38</b> / $10</span><div class="bar"><i id="spendBar"></i></div></div></div>
-    <section class="needpanel glass" aria-labelledby="needsH"><h2 id="needsH">Needs you <span id="needsCount"></span></h2><div id="needsList"></div></section>
+    <section class="needpanel glass ${S.needsHidden ? "hid" : ""}" id="needPanel" aria-labelledby="needsH"><header><h2 id="needsH"><span class="nbadge" id="needsCount"></span>Needs you</h2>
+      <button class="hidebtn" id="needToggle" aria-expanded="${!S.needsHidden}" aria-controls="needsList" title="Hide or show">${I.chev}</button></header><div id="needsList"></div></section>
     <p class="hint">Swipe the map sideways · tap a district to open it</p>
     <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Working</span><span><i class="dot" style="background:var(--warn)"></i>Needs you</span><span><i class="dot" style="background:var(--idle)"></i>Idle</span><span><i class="dot" style="background:#4A5266;border-radius:2px"></i>Paused</span></div>
     <div class="demo"><b>Demo</b>Sample data · not connected to real accounts</div>
@@ -79,7 +77,7 @@ function viewHome(el) {
   const stage = $("#stage", el), vp = $("#viewport", el), AR = 2581 / 1386, phone = () => matchMedia("(max-width: 860px)").matches;
   function fit() {
     if (phone()) { stage.style.width = ""; stage.style.height = ""; requestAnimationFrame(() => { vp.scrollLeft = (stage.clientWidth - vp.clientWidth) * .42; }); return; }
-    const w = vp.clientWidth, h = vp.clientHeight, sw = Math.max(w * 1.03, h * AR * .78);
+    const w = vp.clientWidth, h = vp.clientHeight, sw = Math.min(w * .9, h * AR * .92);
     stage.style.width = sw + "px"; stage.style.height = sw / AR + "px";
   }
   fit(); addEventListener("resize", fit); onLeave(() => removeEventListener("resize", fit));
@@ -96,27 +94,29 @@ function viewHome(el) {
     const n = S.needs.length;
     $("#needsList", el).innerHTML = n ? S.needs.map((x) => `<div class="item" data-id="${x.id}"><span class="dot" style="background:rgb(${WS[x.ws].c})"></span>
       <span class="t"><b>${esc(x.title)}</b><small>${esc(x.by)}</small></span>
-      <button class="btn go" data-act="approve" data-id="${x.id}">Approve</button><button class="btn no" data-act="skip" data-id="${x.id}">Skip</button></div>`).join("")
+      <button class="ic" data-act="approve" data-id="${x.id}" aria-label="Approve ${esc(x.title)}">${I.check}</button><button class="ic" data-act="skip" data-id="${x.id}" aria-label="Skip ${esc(x.title)}">${I.x}</button></div>`).join("")
       : `<div class="empty">All clear. Your agents will ask when they need you.</div>`;
-    $("#needsCount", el).textContent = `(${n})`;
+    $("#needsCount", el).textContent = n;
     $("#subline", el).textContent = n ? "Everything else is running" : "Nothing needs you. Everything is running";
     const b = $("#needN", el); b.classList.add("tick"); setTimeout(() => { b.textContent = n; b.classList.remove("tick"); }, 160);
     $("#needW", el).textContent = n === 1 ? "needs you" : "need you";
     badges();
   }
   renderNeeds();
+  $("#needToggle", el).addEventListener("click", () => { S.needsHidden = !S.needsHidden; $("#needPanel", el).classList.toggle("hid", S.needsHidden); $("#needToggle", el).setAttribute("aria-expanded", !S.needsHidden);
+    try { localStorage.setItem("nx-needs-hidden", S.needsHidden ? "1" : ""); } catch (_) {} });
   $("#needsList", el).addEventListener("click", (e) => {
     const b = e.target.closest("[data-act]"); if (!b) return;
     const ws = S.needs.find((n) => n.id === b.dataset.id)?.ws;
     b.closest(".item").classList.add("gone"); pulse(ws);
     setTimeout(() => { decide(b.dataset.id, b.dataset.act); renderNeeds(); }, 300);
   });
-  const pulse = (id) => { const f = $("#f-" + id, el); if (!f) return; f.classList.add("on"); setTimeout(() => f.classList.remove("on"), 1800); };
+  const pulse = (id) => { const d = $("#d-" + id, el); if (!d) return; d.classList.add("hot"); setTimeout(() => d.classList.remove("hot"), 1400); };
 
   const card = $("#card", el);
   function show(id) {
     const w = WS[id], r = $("#d-" + id + " .chip", el).getBoundingClientRect(), mr = el.getBoundingClientRect(), n = needCount(id), A = D.AGENTS[id];
-    $$(".district", el).forEach((d) => d.classList.toggle("hot", d.dataset.ws === id)); $$(".flow", el).forEach((f) => f.classList.toggle("on", f.id === "f-" + id));
+    $$(".district", el).forEach((d) => d.classList.toggle("hot", d.dataset.ws === id));
     if (phone()) return;
     card.style.setProperty("--c", w.c);
     card.innerHTML = `<h3><span class="dot" style="background:rgb(${w.c})"></span>${w.room}<small>${A.length} agents · ${A.filter((a) => a.st === "working").length} working</small></h3>
@@ -126,7 +126,7 @@ function viewHome(el) {
     if (y < 90) { y = r.bottom - mr.top + 12; o = "50% 0%"; } x = Math.max(16, Math.min(x, mr.width - cw - 16));
     card.style.left = x + "px"; card.style.top = y + "px"; card.style.setProperty("--o", o); card.classList.add("on");
   }
-  const hide = () => { card.classList.remove("on"); $$(".district", el).forEach((d) => d.classList.remove("hot")); $$(".flow", el).forEach((f) => f.classList.remove("on")); };
+  const hide = () => { card.classList.remove("on"); $$(".district", el).forEach((d) => d.classList.remove("hot")); };
   $$(".district", el).forEach((d) => { d.addEventListener("mouseenter", () => show(d.dataset.ws)); d.addEventListener("focus", () => show(d.dataset.ws)); d.addEventListener("mouseleave", hide); d.addEventListener("blur", hide); });
 
   setTimeout(() => { const s = $("#spendBar", el); if (s) s.style.width = "3.8%"; }, 60);
@@ -140,22 +140,65 @@ function viewHome(el) {
 }
 
 
-/* ---------------- city life: twinkling windows, traffic, the train, live screens ---------------- */
-function life() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
-  let k = 0; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
-  const lights = D.LIGHTS.map(([x, y, t]) => `<circle class="tw ${t}" cx="${x}" cy="${y}" r="${(6 + r() * 5).toFixed(1)}" style="animation-duration:${(2.5 + r() * 5).toFixed(1)}s;animation-delay:-${(r() * 8).toFixed(1)}s"/>`).join("");
-  const cars = D.ROADS.map((p, i) => { const len = p.split("L").length; let out = `<path id="rd${i}" d="${p}" fill="none"/>`;
-    for (let c = 0; c < 4; c++) { const dur = (7 + len * 2.5 + r() * 6).toFixed(1), back = c % 2;
-      out += `<circle class="car ${back ? "tail" : "head"}" r="${back ? 6 : 7.5}"><animateMotion dur="${dur}s" begin="-${(r() * 20).toFixed(1)}s" repeatCount="indefinite" rotate="auto" ${back ? 'keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}><mpath href="#rd${i}"/></animateMotion></circle>`; }
-    return out; }).join("");
-  const walk = D.WALKS.map((p, i) => `<path id="wk${i}" d="${p}" fill="none"/>` + [0, 1].map((j) => `<circle class="ped" r="4"><animateMotion dur="${(14 + r() * 10).toFixed(1)}s" begin="-${(r() * 14).toFixed(1)}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#wk${i}"/></animateMotion></circle>`).join("")).join("");
-  const train = `<path id="rail" d="${D.RAIL}" fill="none"/><g class="train"><rect x="-80" y="-7" width="160" height="14" rx="7"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#rail"/></animateMotion></g>`;
-  const screens = D.SCREENS.map(([x, y, w, h, c], i) => `<rect class="scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" style="--sc:${c};animation-delay:-${i * 1.7}s"/><rect class="scan" x="${x}" y="${y}" width="${w}" height="6" style="--sc:${c};--h:${h - 6}px;animation-delay:-${i * .9}s"/>`).join("");
-  const rings = D.RINGS.map(([id, x, y, rx, ry], i) => `<ellipse class="ring" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="--rc:${WS[id].c};animation-delay:-${i * 1.3}s"/>`).join("");
-  return `<svg class="life" viewBox="0 0 2581 1386" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
-    <g class="rings">${rings}</g><g>${screens}</g><g filter="url(#glow)">${lights}</g><g>${cars}${train}${walk}</g></svg>`;
+/* ---------------- city life: windows, people, cars, live tower screens, billboard ads ---------------- */
+const ADS = [
+  { bg: ["#3B1D8F", "#0E6BFF"], big: "NEXUS", small: "your AI city", mark: "star" },
+  { bg: ["#FF3D8B", "#FF9A3D"], big: "LOOP v7", small: "now playing", mark: "play" },
+  { bg: ["#0B8F7A", "#2FD8B8"], big: "+4.8%", small: "paper desk", mark: "up" },
+  { bg: ["#7A3CFF", "#C06BFF"], big: "LADDER", small: "next role", mark: "rung" },
+  { bg: ["#E8590C", "#FFB86B"], big: "学中文", small: "daily study", mark: "dot" },
+  { bg: ["#1D4ED8", "#60A5FA"], big: "CHARM", small: "meet better", mark: "dot" },
+];
+function affine([tl, tr, bl]) {
+  const w = Math.hypot(tr[0] - tl[0], tr[1] - tl[1]), h = Math.hypot(bl[0] - tl[0], bl[1] - tl[1]);
+  return { w, h, m: `matrix(${(tr[0] - tl[0]) / w} ${(tr[1] - tl[1]) / w} ${(bl[0] - tl[0]) / h} ${(bl[1] - tl[1]) / h} ${tl[0]} ${tl[1]})` };
 }
+function ad(a, w, h, id) {
+  const tall = h > w * 1.3, fs = Math.min(w * .82 / (a.big.length * .66), h * (tall ? .16 : .38));
+  const mk = a.mark === "play" ? `<path d="M${w * .42} ${h * .2} l${w * .2} ${h * .1} l-${w * .2} ${h * .1}z" fill="#fff" opacity=".9"/>`
+    : a.mark === "up" ? `<path d="M${w * .2} ${h * .38} L${w * .45} ${h * .25} L${w * .6} ${h * .3} L${w * .8} ${h * .14}" stroke="#fff" stroke-width="${Math.max(2, w * .04)}" fill="none"/>`
+    : a.mark === "star" ? `<path d="M${w / 2} ${h * .12} l${w * .05} ${h * .07} l${w * .09} ${h * .01} l-${w * .07} ${h * .05} l${w * .02} ${h * .08} l-${w * .09} -${h * .045} l-${w * .09} ${h * .045} l${w * .02} -${h * .08} l-${w * .07} -${h * .05} l${w * .09} -${h * .01}z" fill="#fff" opacity=".9"/>`
+    : `<circle cx="${w * .5}" cy="${h * .24}" r="${Math.min(w, h) * .1}" fill="#fff" opacity=".85"/>`;
+  return `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient>
+    <rect width="${w}" height="${h}" fill="url(#${id})"/>${tall ? mk : ""}
+    <text x="${w / 2}" y="${tall ? h * .62 : h * .58}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="${fs.toFixed(1)}" fill="#fff">${a.big}</text>
+    <text x="${w / 2}" y="${tall ? h * .62 + fs * .9 : h * .86}" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="600" font-size="${(fs * .42).toFixed(1)}" fill="#fff" opacity=".85">${a.small}</text>`;
+}
+function life() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let k = 7; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
+  const lights = still ? "" : D.LIGHTS.map(([x, y, t]) => `<circle class="tw ${t}" cx="${x}" cy="${y}" r="${(6 + r() * 5).toFixed(1)}" style="animation-duration:${(2.5 + r() * 5).toFixed(1)}s;animation-delay:-${(r() * 8).toFixed(1)}s"/>`).join("");
+  // billboards: a stack of ads per screen; CSS fades one in at a time
+  const boards = D.BILLBOARDS.map((q, i) => { const { w, h, m } = affine(q), n = ADS.length;
+    return `<g transform="${m}"><clipPath id="bc${i}"><rect width="${w}" height="${h}" rx="2"/></clipPath><g clip-path="url(#bc${i})">
+      ${ADS.map((a, j) => `<g class="ad" style="animation-duration:${n * 7}s;animation-delay:${-((i * 3 + j) * 7 + i * 1.3)}s">${ad(a, w, h, `ag${i}_${j}`)}</g>`).join("")}
+      <rect class="sheen" width="${w}" height="${h * .35}" fill="url(#sheen)"/></g>
+      <rect width="${w}" height="${h}" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="1.2"/></g>`; }).join("");
+  // tower faces: rows of figures scrolling upward
+  const tickers = D.TICKERS.map((q, i) => { const { w, h, m } = affine(q), col = q[3] === "orange" ? "#FFB45C" : "#7FF0E0", rows = 18, rh = h / 11;
+    const bars = (off) => Array.from({ length: rows }, (_, j) => { const y = off + j * rh, bw = w * (.25 + r() * .5);
+      return `<rect x="${w * .08}" y="${y + rh * .3}" width="${bw}" height="${rh * .38}" rx="1" fill="${j % 4 === 0 ? "#fff" : col}" opacity="${(.55 + r() * .45).toFixed(2)}"/><rect x="${w * .08 + bw + w * .06}" y="${y + rh * .3}" width="${w * (.08 + r() * .12)}" height="${rh * .38}" rx="1" fill="${col}" opacity=".7"/>`; }).join("");
+    return `<g transform="${m}"><clipPath id="tc${i}"><rect width="${w}" height="${h}"/></clipPath><g clip-path="url(#tc${i})">
+      <rect width="${w}" height="${h}" fill="rgba(6,24,30,.82)"/><g class="ticker" style="--th:${-rows * rh}px;animation-duration:${14 + i * 4}s">${bars(0)}${bars(rows * rh)}</g></g></g>`; }).join("");
+  // people and cars on district streets
+  const people = [], cars = [], SH = ["#E8EEFF", "#FFB86B", "#7FD3FF", "#FF8FB8", "#B7F0C8", "#C9B6FF"], CC = ["#D9DEE8", "#3B4A66", "#C0392B", "#1F6FB2", "#E8E3D3", "#2B2F38"];
+  D.STREETS.forEach(([p, nc, np], i) => {
+    const id = "st" + i; people.push(`<path id="${id}" d="${p}" fill="none"/>`);
+    for (let j = 0; j < np; j++) { const dur = (18 + r() * 16).toFixed(1), c = SH[Math.floor(r() * SH.length)], fwd = r() > .5;
+      people.push(`<g class="person"><g class="bob" style="animation-delay:-${r().toFixed(2)}s"><circle cy="-15" r="3.4" fill="#F1D3B5"/><rect x="-3" y="-11.5" width="6" height="9" rx="2.5" fill="${c}"/><path class="legs" d="M-1.6 -3 L-2.2 3 M1.6 -3 L2.2 3" stroke="#222a3a" stroke-width="2" stroke-linecap="round"/></g>
+        <animateMotion dur="${dur}s" begin="-${(r() * 30).toFixed(1)}s" repeatCount="indefinite" keyPoints="${fwd ? "0;1;0" : "1;0;1"}" keyTimes="0;.5;1" calcMode="linear"><mpath href="#${id}"/></animateMotion></g>`); }
+    for (let j = 0; j < nc; j++) { const dur = (9 + r() * 7).toFixed(1), c = CC[Math.floor(r() * CC.length)], b = -(r() * 20).toFixed(1);
+      cars.push(`<g class="carx"><rect x="-13" y="-6" width="26" height="12" rx="4" fill="${c}"/><rect x="-4" y="-5" width="10" height="10" rx="2" fill="rgba(140,190,255,.55)"/>
+        <circle cx="12" cy="-3.5" r="2.2" class="hl"/><circle cx="12" cy="3.5" r="2.2" class="hl"/><circle cx="-12.5" cy="-3.8" r="1.6" class="tl"/><circle cx="-12.5" cy="3.8" r="1.6" class="tl"/>
+        <animateMotion dur="${dur}s" begin="${b}s" repeatCount="indefinite" rotate="auto"><mpath href="#${id}"/></animateMotion>
+        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.9;1" dur="${dur}s" begin="${b}s" repeatCount="indefinite"/></g>`); }
+  });
+  const rings = still ? "" : D.RINGS.map(([id, x, y, rx, ry], i) => `<ellipse class="ring" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="--rc:${WS[id].c};animation-delay:-${i * 1.3}s"/>`).join("");
+  return `<svg class="life ${still ? "still" : ""}" viewBox="0 0 2581 1386" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g class="rings">${rings}</g>${tickers}${boards}<g filter="url(#glow)">${lights}</g>${still ? "" : cars.join("") + people.join("")}</svg>`;
+}
+
 /* =================================================================== WORKSTREAMS PICKER */
 function openPicker() {
   const host = $("#main"); if ($("#picker")) return;
