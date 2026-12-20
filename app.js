@@ -58,6 +58,7 @@ function viewHome(el) {
     <svg class="flows" viewBox="0 0 2581 1386" preserveAspectRatio="none" aria-hidden="true">${W.map((w) => {
       const C = D.CORE, mx = (C.x + w.x) / 2 + (w.y - C.y) * .12, my = (C.y + w.y) / 2 - (w.x - C.x) * .06;
       return `<path class="flow" id="f-${w.id}" d="M${C.x} ${C.y} Q${mx} ${my} ${w.x} ${w.y}" stroke="rgb(${w.c})"/>`; }).join("")}</svg>
+    ${life()}
     <div class="vignette"></div>
     <div class="core" aria-hidden="true"><i></i><i></i><i></i></div>
     ${W.map((w, i) => `<a class="district" href="#room-${w.id}" id="d-${w.id}" data-ws="${w.id}" style="--c:${w.c};--i:${i};left:${w.x / 25.81}%;top:${w.y / 13.86}%" aria-label="${w.name}: open the room">
@@ -78,8 +79,8 @@ function viewHome(el) {
   const stage = $("#stage", el), vp = $("#viewport", el), AR = 2581 / 1386, phone = () => matchMedia("(max-width: 860px)").matches;
   function fit() {
     if (phone()) { stage.style.width = ""; stage.style.height = ""; requestAnimationFrame(() => { vp.scrollLeft = (stage.clientWidth - vp.clientWidth) * .42; }); return; }
-    const w = vp.clientWidth, h = vp.clientHeight;
-    if (w / h > AR) { stage.style.width = w + "px"; stage.style.height = w / AR + "px"; } else { stage.style.height = h + "px"; stage.style.width = h * AR + "px"; }
+    const w = vp.clientWidth, h = vp.clientHeight, sw = Math.max(w * 1.03, h * AR * .78);
+    stage.style.width = sw + "px"; stage.style.height = sw / AR + "px";
   }
   fit(); addEventListener("resize", fit); onLeave(() => removeEventListener("resize", fit));
 
@@ -138,6 +139,23 @@ function viewHome(el) {
   }
 }
 
+
+/* ---------------- city life: twinkling windows, traffic, the train, live screens ---------------- */
+function life() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return "";
+  let k = 0; const r = () => ((k = (k * 9301 + 49297) % 233280) / 233280);
+  const lights = D.LIGHTS.map(([x, y, t]) => `<circle class="tw ${t}" cx="${x}" cy="${y}" r="${(6 + r() * 5).toFixed(1)}" style="animation-duration:${(2.5 + r() * 5).toFixed(1)}s;animation-delay:-${(r() * 8).toFixed(1)}s"/>`).join("");
+  const cars = D.ROADS.map((p, i) => { const len = p.split("L").length; let out = `<path id="rd${i}" d="${p}" fill="none"/>`;
+    for (let c = 0; c < 4; c++) { const dur = (7 + len * 2.5 + r() * 6).toFixed(1), back = c % 2;
+      out += `<circle class="car ${back ? "tail" : "head"}" r="${back ? 6 : 7.5}"><animateMotion dur="${dur}s" begin="-${(r() * 20).toFixed(1)}s" repeatCount="indefinite" rotate="auto" ${back ? 'keyPoints="1;0" keyTimes="0;1" calcMode="linear"' : ""}><mpath href="#rd${i}"/></animateMotion></circle>`; }
+    return out; }).join("");
+  const walk = D.WALKS.map((p, i) => `<path id="wk${i}" d="${p}" fill="none"/>` + [0, 1].map((j) => `<circle class="ped" r="4"><animateMotion dur="${(14 + r() * 10).toFixed(1)}s" begin="-${(r() * 14).toFixed(1)}s" repeatCount="indefinite" keyPoints="0;1;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#wk${i}"/></animateMotion></circle>`).join("")).join("");
+  const train = `<path id="rail" d="${D.RAIL}" fill="none"/><g class="train"><rect x="-80" y="-7" width="160" height="14" rx="7"/><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#rail"/></animateMotion></g>`;
+  const screens = D.SCREENS.map(([x, y, w, h, c], i) => `<rect class="scr" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" style="--sc:${c};animation-delay:-${i * 1.7}s"/><rect class="scan" x="${x}" y="${y}" width="${w}" height="6" style="--sc:${c};--h:${h - 6}px;animation-delay:-${i * .9}s"/>`).join("");
+  const rings = D.RINGS.map(([id, x, y, rx, ry], i) => `<ellipse class="ring" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" style="--rc:${WS[id].c};animation-delay:-${i * 1.3}s"/>`).join("");
+  return `<svg class="life" viewBox="0 0 2581 1386" preserveAspectRatio="none" aria-hidden="true"><defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <g class="rings">${rings}</g><g>${screens}</g><g filter="url(#glow)">${lights}</g><g>${cars}${train}${walk}</g></svg>`;
+}
 /* =================================================================== WORKSTREAMS PICKER */
 function openPicker() {
   const host = $("#main"); if ($("#picker")) return;

@@ -75,10 +75,26 @@ button{cursor:pointer}
 /* ---------- home ---------- */
 .viewport{position:absolute;inset:0;overflow:hidden}
 .stage{position:absolute;left:50%;top:50%;aspect-ratio:2581/1386;transform:translate(-50%,-50%);will-change:transform}
-.stage img.art{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
-.vignette{position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(90deg,rgba(7,11,20,.92) 0%,rgba(7,11,20,.55) 22%,rgba(7,11,20,0) 42%),
-             linear-gradient(180deg,rgba(7,11,20,.55) 0%,rgba(7,11,20,0) 22%,rgba(7,11,20,0) 72%,rgba(7,11,20,.88) 100%)}
+.home{background:radial-gradient(90% 70% at 50% 55%,#17203a,#0a0f1d 70%)}
+.stage img.art{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;filter:brightness(1.22) saturate(1.15) contrast(1.04)}
+.vignette{position:absolute;inset:-1px;pointer-events:none;
+  background:linear-gradient(90deg,rgba(10,15,29,.78) 0%,rgba(10,15,29,.3) 18%,rgba(10,15,29,0) 34%),
+             linear-gradient(180deg,rgba(10,15,29,1) 0%,rgba(10,15,29,0) 14%,rgba(10,15,29,0) 82%,rgba(10,15,29,1) 100%),
+             linear-gradient(90deg,rgba(10,15,29,0) 94%,rgba(10,15,29,.9) 100%)}
+svg.life{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tw{fill:#FFD98A;opacity:0;animation:twinkle 5s ease-in-out infinite;mix-blend-mode:screen}
+.tw.c{fill:#9CC8FF}
+@keyframes twinkle{0%,100%{opacity:0}40%{opacity:.0}55%{opacity:.95}70%{opacity:.35}}
+.car.head{fill:#FFF3C9;filter:drop-shadow(0 0 6px #FFE6A0)}
+.car.tail{fill:#FF4D5E;filter:drop-shadow(0 0 5px #FF4D5E)}
+.ped{fill:#E8EEFF;opacity:.85}
+.train rect{fill:rgba(170,220,255,.55);filter:drop-shadow(0 0 10px #8FD0FF)}
+.scr{fill:rgb(var(--sc));mix-blend-mode:screen;opacity:.0;animation:screen 6s steps(1) infinite}
+@keyframes screen{0%{opacity:.18}17%{opacity:.05}33%{opacity:.28}50%{opacity:.1}67%{opacity:.22}83%{opacity:.04}}
+.scan{fill:rgba(var(--sc),.6);mix-blend-mode:screen;animation:scan 2.8s linear infinite}
+@keyframes scan{from{transform:translateY(0);opacity:.7}to{transform:translateY(var(--h));opacity:0}}
+.ring{fill:none;stroke:rgba(var(--rc),.55);stroke-width:5;opacity:0;transform-box:fill-box;transform-origin:center;animation:ringp 6s ease-out infinite;mix-blend-mode:screen}
+@keyframes ringp{0%{opacity:0;transform:scale(.92)}30%{opacity:.8}100%{opacity:0;transform:scale(1.08)}}
 svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .flow{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:2 22;opacity:0;transition:opacity .4s ease}
 .flow.on{opacity:.95;animation:flow 1.6s linear infinite}
@@ -435,7 +451,7 @@ th.r,td.r{text-align:right}
   .home .viewport{order:3;position:relative;height:56vh;min-height:330px;margin:18px 0 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;flex:none}
   .home .viewport::-webkit-scrollbar{display:none}
   .home .stage{position:relative;left:0;top:0;transform:none!important;height:100%;width:auto}
-  .home .vignette{background:linear-gradient(180deg,rgba(7,11,20,.7) 0%,rgba(7,11,20,0) 18%,rgba(7,11,20,0) 80%,rgba(7,11,20,.8) 100%)}
+  .home .vignette{background:linear-gradient(180deg,rgba(10,15,29,.6) 0%,rgba(10,15,29,0) 14%,rgba(10,15,29,0) 84%,rgba(10,15,29,.7) 100%)}
   .home .chip{font-size:12px;padding:5px 9px 5px 7px}
   .home .hint{order:4;display:block}
   .home .needpanel{order:5;position:relative;left:0;bottom:auto;width:auto;margin:16px 18px 0}
