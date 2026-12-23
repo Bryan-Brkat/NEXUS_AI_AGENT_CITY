@@ -282,7 +282,7 @@ svg.flows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;o
 .lane{position:relative;height:28px}
 .jb{position:absolute;top:6px;height:16px;border-radius:5px;min-width:6px;transition:filter .2s ease,transform .2s var(--ease)}
 .jb.done{background:rgba(var(--c),.28);border:1px solid rgba(var(--c),.35)}
-.jb.run{background:rgb(var(--c));box-shadow:0 0 14px rgba(var(--c),.8);animation:runglow 1.8s ease-in-out infinite}
+.jb.run{display:block;height:16px;padding:0;gap:0;border:0;border-radius:5px;font-size:0;background:rgb(var(--c));box-shadow:0 0 14px rgba(var(--c),.8);animation:runglow 1.8s ease-in-out infinite}
 @keyframes runglow{50%{box-shadow:0 0 4px rgba(var(--c),.5)}}
 .jb.sched{border:1.5px dashed rgba(var(--c),.6);background:rgba(var(--c),.06)}
 .jb.wait{background:linear-gradient(90deg,rgba(255,154,61,.7),#FF9A3D);box-shadow:0 0 16px rgba(255,154,61,.6)}
@@ -642,4 +642,49 @@ html.framed[data-app=study],html.framed[data-app=study] body{background:#26262f}
   .ch .tools2 .chsearch{flex:1 1 100%;max-width:none;margin-left:0!important}
   .sdtop .right{flex-wrap:wrap;margin-left:0;width:100%}
   .opill{white-space:nowrap}
+}
+
+/* ---------- phone Timeline: vertical agenda (mockup) ---------- */
+.tlm,.tlmhead,.needpill{display:none}
+@media (max-width: 860px){
+  .tl{display:none}
+  .tlmhead{display:flex;margin-bottom:6px}
+  .mlogo2{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;letter-spacing:.05em}
+  .mlogo2 svg{width:20px;height:20px}
+  .head:has(#tlNeed){flex-wrap:wrap;align-items:center}
+  .needpill{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;margin-left:auto;align-self:flex-start;margin-top:6px;
+    background:rgba(255,154,61,.16);border:1px solid rgba(255,154,61,.55);color:#FFC48F;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+  .needpill svg{width:14px;height:14px}
+  .needpill b{font-size:16px;line-height:1}
+  .page:has(.tlm) .head{display:grid;grid-template-columns:1fr auto;gap:10px 8px;align-items:center;margin-bottom:14px}
+  .page:has(.tlm) .head>div:first-child{display:contents}
+  .page:has(.tlm) .head h1{grid-column:1;grid-row:1}
+  .page:has(.tlm) .needpill{grid-column:2;grid-row:1;margin:0}
+  .page:has(.tlm) .seg.right{grid-column:1/-1;grid-row:2;justify-self:start;margin:0}
+  .page:has(.tlm) #tlSub{grid-column:1/-1;grid-row:3;margin:0!important;font-size:13px}
+  .tlm{display:block;margin-top:6px}
+  .tslot{display:grid;grid-template-columns:50px 1fr;gap:6px;position:relative}
+  .tslot::before{content:"";position:absolute;left:50px;right:0;top:9px;border-top:1px solid var(--line)}
+  .th{font-size:12px;color:var(--muted);font-weight:600;padding-top:2px}
+  .tcards{display:flex;flex-direction:column;gap:9px;padding:20px 0 14px}
+  .tempty{font-size:12.5px;color:var(--muted);padding:2px 2px 4px}
+  .tcard{position:relative;display:block;padding:11px 14px 11px 16px;border-radius:14px;text-decoration:none;color:inherit;
+    background:linear-gradient(100deg,rgba(var(--c),.2),rgba(var(--c),.07));border:1px solid rgba(var(--c),.4);transition:transform .16s var(--ease)}
+  .tcard::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:rgb(var(--c))}
+  .tcard:active{transform:scale(.98)}
+  .tcard .twh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--soft)}
+  .tcard .gl{width:22px;height:22px;border-radius:50%}
+  .tcard .gl svg{width:12px;height:12px}
+  .tcard b{display:block;font-size:16px;font-weight:600;margin:5px 0 2px}
+  .tcard small{font-size:12.5px;color:var(--muted)}
+  .tcard small b{display:inline;font-size:12.5px;color:var(--soft);margin:0}
+  .tst{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:var(--soft)}
+  .tst.t-run{background:rgba(47,216,184,.18);color:#7BF0D9}
+  .tst.t-wait{background:rgba(255,154,61,.2);color:#FFC48F}
+  .tcard.t-done{opacity:.62}
+  .tcard.t-wait{border-color:rgba(255,154,61,.6)}
+  .tnow{position:relative;height:18px;margin:2px 0}
+  .tnow::before{content:"";position:absolute;left:-6px;right:0;top:9px;border-top:1.5px dashed rgba(255,255,255,.7)}
+  .tnow::after{content:"";position:absolute;left:-10px;top:5px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 10px #fff}
+  .tnow span{position:absolute;right:0;top:-3px;padding:2px 8px;border-radius:8px;background:#EEF2FA;color:#0A0E18;font-size:11px;font-weight:800}
 }

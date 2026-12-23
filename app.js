@@ -315,11 +315,14 @@ function viewTimeline(el) {
   const nowKL = () => { const p = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Kuala_Lumpur", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date()).map((x) => [x.type, x.value]));
     return ((+p.hour + 24 - 6) % 24) + (+p.minute) / 60; };
   el.innerHTML = `<div class="page"><div class="wrap">
+    <div class="tlmhead"><span class="mlogo2"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#2FD8B8" stroke-width="2.6"><path d="M20 5l15 15-15 15L5 20z" opacity=".35"/><circle cx="20" cy="7" r="3.2"/><circle cx="33" cy="20" r="3.2"/><circle cx="20" cy="33" r="3.2"/><circle cx="7" cy="20" r="3.2"/></g><circle cx="20" cy="20" r="3" fill="#2FD8B8"/></svg>NEXUS</span></div>
     <div class="head"><div><h1>Timeline</h1><p class="sub" id="tlSub" style="margin-top:8px"></p></div>
+      <a class="needpill" href="#inbox" id="tlNeed"></a>
       <div class="seg right" role="group" aria-label="Range">${[[1, "1 day"], [3, "3 days"], [7, "7 days"]].map(([n, l]) => `<button aria-pressed="${S.tlRange === n}" data-r="${n}">${l}</button>`).join("")}</div></div>
     <section class="tl glass"><div class="legendrow"><span><i style="background:rgba(255,255,255,.2)"></i>Done</span><span><i style="background:#2FD8B8;box-shadow:0 0 8px #2FD8B8"></i>Running</span><span><i style="border:1.5px dashed rgba(255,255,255,.5)"></i>Scheduled</span><span><i style="background:#FF9A3D"></i>Waiting on you</span></div>
       <div id="tlg"></div></section>
-    <p class="demo" style="margin-top:18px"><b>Demo</b>Sample schedule · hover a bar for details</p></div></div>`;
+    <div class="tlm" id="tlm"></div>
+    <p class="demo" style="margin-top:18px"><b>Demo</b>Sample schedule · hover or tap for details</p></div></div>`;
   function render() {
     const R = S.tlRange, span = 24 * R, now = nowKL() + (R > 1 ? 24 * (R - 1) / 2 : 0), pct = (h) => h / span * 100;
     const ticks = R === 1 ? [0, 4, 8, 12, 16, 20] : Array.from({ length: R }, (_, i) => i * 24);
@@ -344,6 +347,48 @@ function viewTimeline(el) {
     const first = lanes[0]; grid.style.position = "relative";
     const place = () => { const r0 = first.getBoundingClientRect(), g = grid.getBoundingClientRect(); nl.style.left = r0.left - g.left + r0.width * pct(now) / 100 + "px"; nl.style.top = "30px"; };
     grid.appendChild(nl); place();
+    phoneAgenda(R, now);
+  }
+  const DOES = { Nexus: "Checks every workstream", Scout: "Scans the market", Pulse: "Reads the news", Exec: "Places paper orders", Ledger: "Matches fills to the journal", Guard: "Watches the stop-losses",
+    Radar: "Finds new tracks", Cutter: "Cuts tonight's clip", Herald: "Posts to socials", Lens: "Checks how clips did", Reminder: "Sends follow-up reminders", Briefer: "Preps meeting notes",
+    Transcriber: "Writes up voice notes", Coach: "Sets today's study", Tutor: "Writes the week pack", Examiner: "Scores your answers", Spotter: "Finds new jobs", Tailor: "Tailors your CV",
+    Researcher: "Researches companies", Tracker: "Updates the job tracker" };
+  const clock = (h) => { const t = (h + 6) % 24, hr = Math.floor(t), m = Math.round((t - hr) * 60), ap = hr >= 12 ? "pm" : "am", h12 = hr % 12 || 12; return h12 + (m ? ":" + String(m).padStart(2, "0") : "") + " " + ap; };
+  function phoneAgenda(R, now) {
+    const box = $("#tlm", el), n = S.needs.length;
+    $("#tlNeed", el).innerHTML = n ? `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3a6 6 0 0 0-6 6v3.6L4.3 16h15.4L18 12.6V9a6 6 0 0 0-6-6zm0 18a2.6 2.6 0 0 0 2.5-2h-5A2.6 2.6 0 0 0 12 21z"/></svg>${n} need${n === 1 ? "s" : ""} you <b>›</b>` : "";
+    $("#tlNeed", el).style.display = n ? "" : "none";
+    const jobs = []; // [ws, agent, start, dur, ask]
+    D.WS.forEach((w) => D.SCHEDULE[w.id].forEach(([a, js]) => js.forEach(([st, d, ask]) => jobs.push({ w, a, st, d, ask }))));
+    const state = (j, day, mid) => { const st = day * 24 + j.st, en = st + j.d; let k = en < now ? "done" : st <= now ? "run" : "sched";
+      if (j.ask && needCount(j.w.id) && st <= now + 1 && day === mid) k = "wait"; if (!S.running[j.w.id] && k !== "done") k = "sched"; return k; };
+    const word = { done: "Done", run: "Running", sched: "Scheduled", wait: "Waiting on you" };
+    const card = (w, list, k, sub) => `<a class="tcard t-${k}" href="#room-${w.id}" style="--c:${w.c}"><span class="twh"><span class="gl">${icon(w.id)}</span>${w.name}<em class="tst t-${k}">${word[k]}</em></span>
+      <b>${esc(list[0])}</b><small>${sub}</small></a>`;
+    if (R === 1) {
+      let html = "", nowDone = false;
+      for (let slot = 0; slot < 24; slot += 4) {
+        const inSlot = jobs.filter((j) => j.st >= slot && j.st < slot + 4).sort((a, b) => a.st - b.st);
+        const groups = []; inSlot.forEach((j) => { let g = groups.find((x) => x.w === j.w); if (!g) groups.push(g = { w: j.w, js: [] }); g.js.push(j); });
+        let cards = "";
+        groups.forEach((g) => {
+          if (!nowDone && g.js[0].st > now) { cards += `<div class="tnow"><span>Now · ${clock(now)}</span></div>`; nowDone = true; }
+          const ks = g.js.map((j) => state(j, 0, 0)), k = ks.includes("wait") ? "wait" : ks.includes("run") ? "run" : ks.every((x) => x === "done") ? "done" : "sched";
+          const ags = [...new Set(g.js.map((j) => j.a))];
+          cards += card(g.w, [DOES[ags[0]] || ags[0]], k, `Agent <b>${ags.map((a) => a.slice(0, 2).toUpperCase()).join(" · ")}</b> · ${clock(g.js[0].st)}${ags.length > 1 ? ` · ${ags.length} agents` : ""}`);
+        });
+        if (!nowDone && slot + 4 > now) { cards += `<div class="tnow"><span>Now · ${clock(now)}</span></div>`; nowDone = true; }
+        html += `<div class="tslot"><span class="th">${clock(slot)}</span><div class="tcards">${cards || `<p class="tempty">Nothing scheduled</p>`}</div></div>`;
+      }
+      box.innerHTML = html + `<div class="tslot"><span class="th">6 am</span><div class="tcards"><p class="tempty">A new day starts</p></div></div>`;
+    } else {
+      const mid = Math.floor((R - 1) / 2);
+      box.innerHTML = Array.from({ length: R }, (_, day) => { const d = new Date(); d.setDate(d.getDate() + day - mid);
+        const lab = day === mid ? "Today" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+        return `<div class="tslot"><span class="th">${lab}</span><div class="tcards">${D.WS.map((w) => { const js = jobs.filter((j) => j.w === w); const ks = js.map((j) => state(j, day, mid));
+          const k = ks.includes("wait") ? "wait" : ks.includes("run") ? "run" : ks.every((x) => x === "done") ? "done" : "sched", ags = [...new Set(js.map((j) => j.a))];
+          return card(w, [`${js.length} job${js.length > 1 ? "s" : ""}`], k, `Agent <b>${ags.map((a) => a.slice(0, 2).toUpperCase()).join(" · ")}</b>`); }).join("")}</div></div>`; }).join("");
+    }
   }
   el.addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (b) { S.tlRange = +b.dataset.r; $$("[data-r]", el).forEach((x) => x.setAttribute("aria-pressed", x === b)); render(); } });
   el.addEventListener("mousemove", (e) => { const j = e.target.closest("[data-tip]"); tip(e, j ? esc(j.dataset.tip) : null); });
