@@ -460,11 +460,11 @@ function viewRoom(el, id) {
   const links = { ss: ["YouTube Studio", "TikTok Studio", "Instagram", "Nexus Inbox"], ld: ["LinkedIn Jobs", "JobStreet", "My website"], td: ["Alpaca dashboard"], nw: ["Charm"], up: ["Daily Study"], nx: ["Slack", "Nexus backups"] }[id];
   el.innerHTML = `<div class="page" style="--c:${w.c}"><div class="wrap">
     <div class="rtop"><a class="back" href="#home" aria-label="Back to the map">${I.back}</a><span class="gl">${icon(id)}</span><h1>${w.room}</h1><span class="sub" id="rsub"></span>
-      <div class="right"><span class="run">${S.running[id] ? "Running" : "Paused"}<button class="sw" role="switch" aria-checked="${S.running[id]}" aria-label="Run ${w.room}" id="runSw"></button></span></div></div>
+      <div class="right">${id === "nw" ? `<a class="btn go" href="#charm" style="height:40px;padding:0 16px;background:rgba(${w.c},.85);color:#0A0E18;border:0">Open Charm ${I.arrow}</a>` : ""}<span class="run">${S.running[id] ? "Running" : "Paused"}<button class="sw" role="switch" aria-checked="${S.running[id]}" aria-label="Run ${w.room}" id="runSw"></button></span></div></div>
     <div class="room"><div>
       <div class="kpis">${kpis.map(([v, l]) => `<div class="kp" style="--c:${w.c}"><b class="num">${v}</b><span>${l}</span></div>`).join("")}</div>
       ${id === "nw" ? `<div class="qbar"><label class="search">${I.search}<input id="ask" placeholder="Who should I meet?" aria-label="Ask Network"></label><button class="btn go" id="intro" style="--c:${w.c};background:rgba(${w.c},.25);color:#cfe0ff;border-color:rgba(${w.c},.6)">Suggest intros</button><button class="btn line" id="look">Look up details</button>${["Reminder", "Briefer", "Look up new contacts"].map((x) => `<label><input type="checkbox" checked>${x}</label>`).join("")}</div>` : ""}
-      ${links ? `<div class="links">${links.map((l) => `<span>${l}</span>`).join("")}</div>` : ""}
+      ${links ? `<div class="links">${links.map((l) => l === "Charm" ? `<a href="#charm" style="text-decoration:none"><span style="color:#cfe0ff;border-color:rgba(${w.c},.6)">Charm · open the CRM</span></a>` : `<span>${l}</span>`).join("")}</div>` : ""}
       <div class="map ${S.running[id] ? "" : "paused"}" id="map"><img src="assets/room-${id}.webp" alt="${w.room}: an illustrated district with a building for each agent">
         ${A.map((a) => `<button class="agent" style="left:${a.x}%;top:${a.y}%" data-ag="${a.id}" aria-pressed="${S.agentSel[id] === a.id}" aria-label="${a.name}: ${a.now}">${a.st === "needs" ? `<span class="nb">needs you</span>` : ""}<span class="st ${stCls(id, a)}"></span></button>`).join("")}</div>
       ${id === "up" ? `<div class="extra"><div class="pane"><p class="lbl">This week</p><p style="margin-top:8px;font-size:15px">40 new words, daily reviews, 5 listening tracks and 1 case</p></div><div class="pane"><p class="lbl">Plan</p><div class="planrow">${D.LEARN_PLAN.map(([p, wks], i) => `<span class="${i === 0 ? "now" : ""}"><i>${i + 1}</i>${p}<em>${wks}</em></span>`).join("")}</div></div></div>` : ""}
@@ -525,10 +525,11 @@ function route(force) {
   if (first && h === "home") $("#app").classList.add("intro");
   main.prepend(el);
   const [name, arg] = h.startsWith("room-") ? ["room", h.slice(5)] : [h, null];
-  if (name === "room" && WS[arg]) viewRoom(el, arg); else (ROUTES[name] || viewHome)(el);
+  if (h.startsWith("charm") && window.CHARM) window.CHARM(el, h, onLeave);
+  else if (name === "room" && WS[arg]) viewRoom(el, arg); else (ROUTES[name] || viewHome)(el);
   const tab = name === "room" ? "" : name === "spend" ? "results" : name;
   $$(".rail .nav").forEach((n) => { if (n.dataset.r === tab) n.setAttribute("aria-current", "page"); else n.removeAttribute("aria-current"); });
-  document.title = `Nexus · ${name === "room" ? WS[arg]?.room : { home: "Home", inbox: "Inbox", timeline: "Timeline", results: "Results", spend: "AI spend" }[name] || "Home"} (demo)`;
+  document.title = h.startsWith("charm") ? "Charm (demo)" : `Nexus · ${name === "room" ? WS[arg]?.room : { home: "Home", inbox: "Inbox", timeline: "Timeline", results: "Results", spend: "AI spend" }[name] || "Home"} (demo)`;
   if (!force) $(".main").scrollTop = 0;
   updateBadges();
   setTimeout(() => $("#app").classList.remove("intro"), 2400);
