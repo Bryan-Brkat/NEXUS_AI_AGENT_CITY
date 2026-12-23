@@ -12,6 +12,7 @@ Everything here uses **sample data**. Nothing is connected to real accounts, and
 - **Timeline:** every agent's jobs for 1, 3 or 7 days, with a live "now" line.
 - **Results:** performance per workstream, and AI spend with filters, a daily chart and a searchable call log.
 - **Charm (from the Network room):** a personal CRM with a dashboard, contacts, contact pages, a network log, three graph views (you at the centre, grouped, connections), website stats, labels and an architecture diagram.
+- **Daily Study (from the Learn room):** Mandarin with a weekly plan, listening tracks and quizzes, flip-card flashcards, a consulting Case Lab and Knowledge quizzes.
 - **Rooms:** one per workstream. Click an agent's building to see what it's doing, change how much it may do alone, message it or pause it.
 
 ## How it's built
