@@ -63,12 +63,15 @@ function viewHome(el) {
       <span class="chip" style="left:${50 + (w.cx - w.x) / (2581 * .15) * 100}%;top:${50 + (w.cy - w.y) / (2581 * .15 / 1.6) * 100}%"><span class="gl">${icon(w.id)}</span>${w.name}<span data-badge="${w.id}"></span></span></a>`).join("")}
   </div></div>
   <div class="hud">
+    <header class="mhead"><span class="mlogo"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="#2FD8B8" stroke-width="2.6"><path d="M20 5l15 15-15 15L5 20z" opacity=".35"/><circle cx="20" cy="7" r="3.2"/><circle cx="33" cy="20" r="3.2"/><circle cx="20" cy="33" r="3.2"/><circle cx="7" cy="20" r="3.2"/></g><circle cx="20" cy="20" r="3" fill="#2FD8B8"/></svg>NEXUS</span>
+      <span class="mpill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg>Paper mode</span><span class="mpill">AI spend <b>$0.38</b> / $10</span></header>
     <section class="hero"><div class="date" id="date">–</div><h1 class="big"><b id="needN">${S.needs.length}</b> <span id="needW">need you</span></h1><p class="sub" id="subline"></p></section>
     <div class="top"><div class="pill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/></svg>Paper mode</div>
       <div class="pill spend"><span>AI spend <b>$0.38</b> / $10</span><div class="bar"><i id="spendBar"></i></div></div></div>
     <section class="needpanel glass ${S.needsHidden ? "hid" : ""}" id="needPanel" aria-labelledby="needsH"><header><h2 id="needsH"><span class="nbadge" id="needsCount"></span>Needs you</h2>
       <button class="hidebtn" id="needToggle" aria-expanded="${!S.needsHidden}" aria-controls="needsList" title="Hide or show">${I.chev}</button></header><div id="needsList"></div></section>
     <p class="hint">Swipe the map sideways · tap a district to open it</p>
+    <nav class="dcards" id="dcards" aria-label="Districts"></nav>
     <div class="legend"><span><i class="dot" style="background:var(--ok)"></i>Working</span><span><i class="dot" style="background:var(--warn)"></i>Needs you</span><span><i class="dot" style="background:var(--idle)"></i>Idle</span><span><i class="dot" style="background:#4A5266;border-radius:2px"></i>Paused</span></div>
     <div class="demo"><b>Demo</b>Sample data · not connected to real accounts</div>
   </div>
@@ -94,13 +97,18 @@ function viewHome(el) {
     const n = S.needs.length;
     $("#needsList", el).innerHTML = n ? S.needs.map((x) => `<div class="item" data-id="${x.id}"><span class="dot" style="background:rgb(${WS[x.ws].c})"></span>
       <span class="t"><b>${esc(x.title)}</b><small>${esc(x.by)}</small></span>
-      <button class="ic" data-act="approve" data-id="${x.id}" aria-label="Approve ${esc(x.title)}">${I.check}</button><button class="ic" data-act="skip" data-id="${x.id}" aria-label="Skip ${esc(x.title)}">${I.x}</button></div>`).join("")
+      <button class="ic" data-act="approve" data-id="${x.id}" aria-label="Approve ${esc(x.title)}">${I.check}<span>Approve</span></button><button class="ic" data-act="skip" data-id="${x.id}" aria-label="Skip ${esc(x.title)}">${I.x}<span>Skip</span></button></div>`).join("")
       : `<div class="empty">All clear. Your agents will ask when they need you.</div>`;
     $("#needsCount", el).textContent = n;
     $("#subline", el).textContent = n ? "Everything else is running" : "Nothing needs you. Everything is running";
     const b = $("#needN", el); b.classList.add("tick"); setTimeout(() => { b.textContent = n; b.classList.remove("tick"); }, 160);
     $("#needW", el).textContent = n === 1 ? "needs you" : "need you";
-    badges();
+    badges(); cards();
+  }
+  function cards() {
+    $("#dcards", el).innerHTML = W.map((w) => { const A = D.AGENTS[w.id], n = needCount(w.id), on = S.running[w.id], wk = A.filter((a) => a.st === "working").length;
+      const [v, l] = !on ? [A.length, "Paused"] : n ? [n, n === 1 ? "Needs you" : "Need you"] : [wk || A.length, wk ? "Working" : "Idle"];
+      return `<a class="dcard ${on ? "" : "off"}" href="#room-${w.id}" style="--c:${w.c}"><span class="dh"><span class="gl">${icon(w.id)}</span>${w.name}</span><b class="num">${v}</b><small>${l}</small></a>`; }).join("");
   }
   renderNeeds();
   $("#needToggle", el).addEventListener("click", () => { S.needsHidden = !S.needsHidden; $("#needPanel", el).classList.toggle("hid", S.needsHidden); $("#needToggle", el).setAttribute("aria-expanded", !S.needsHidden);
@@ -524,6 +532,7 @@ function route(force) {
   const el = document.createElement("div"); el.className = "view" + (force ? "" : " enter");
   if (first && h === "home") $("#app").classList.add("intro");
   main.prepend(el);
+  $("#app").dataset.app = h.startsWith("charm") ? "charm" : h.startsWith("study") ? "study" : "nexus"; document.documentElement.dataset.app = $("#app").dataset.app;
   const [name, arg] = h.startsWith("room-") ? ["room", h.slice(5)] : [h, null];
   if (h.startsWith("charm") && window.CHARM) window.CHARM(el, h, onLeave);
   else if (h.startsWith("study") && window.STUDY) window.STUDY(el, h, onLeave);
@@ -538,4 +547,37 @@ function route(force) {
 addEventListener("hashchange", () => route());
 document.addEventListener("click", (e) => { const g = e.target.closest("[data-go]"); if (g) location.hash = g.dataset.go; if (e.target.closest("#pickBtn")) openPicker(); });
 route();
+
+
+/* =================================================================== PHONE PREVIEW */
+(function phonePreview() {
+  const q = new URLSearchParams(location.search);
+  if (q.has("framed")) {
+    document.documentElement.classList.add("framed");
+    document.body.insertAdjacentHTML("afterbegin", `<div class="sbar" aria-hidden="true"><b id="sbT">9:41</b><span class="sic"><svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .4 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.8 8.8 0 0 1 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.5L13 6a7 7 0 0 0-10 0l1.3 1.3c1-1 2.3-1.5 3.7-1.5zM8 9.4l-2 2 2 2 2-2z"/></svg><svg viewBox="0 0 27 13" fill="none"><rect x=".5" y=".5" width="23" height="12" rx="3.5" stroke="currentColor" opacity=".45"/><rect x="2" y="2" width="18" height="9" rx="2" fill="currentColor"/><rect x="25" y="4.5" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg></span></div>`);
+    const t = () => { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Kuala_Lumpur" })), h = d.getHours() % 12 || 12; $("#sbT").textContent = h + ":" + String(d.getMinutes()).padStart(2, "0"); };
+    t(); setInterval(t, 20000);
+    addEventListener("hashchange", () => { try { parent.postMessage({ nxHash: location.hash }, "*"); } catch (_) {} });
+    return;
+  }
+  document.body.insertAdjacentHTML("beforeend", `<button class="phbtn" id="phBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>Phone view</button>`);
+  let open = false;
+  function show() {
+    if (open) return; open = true;
+    document.body.insertAdjacentHTML("beforeend", `<div class="phov" id="phOv" role="dialog" aria-modal="true" aria-label="Phone view of the demo">
+      <div class="phside"><b>Phone view</b><p>The same demo, laid out for iPhone. Tap around inside the phone.</p><button class="btn line" id="phX">Back to desktop</button></div>
+      <div class="phone" id="phFrame"><iframe title="Nexus demo on a phone" src="${location.pathname}?framed=1${location.hash || "#home"}"></iframe><span class="isl"></span><span class="hbar"></span></div></div>`);
+    const fit = () => { const f = $("#phFrame"); if (f) f.style.transform = `scale(${Math.min(1, (innerHeight - 40) / 884).toFixed(3)})`; };
+    fit(); addEventListener("resize", fit);
+    requestAnimationFrame(() => $("#phOv").classList.add("on"));
+    const close = () => { open = false; $("#phOv")?.remove(); removeEventListener("keydown", k); removeEventListener("resize", fit);
+      const u = new URL(location.href); if (u.searchParams.has("view")) { u.searchParams.delete("view"); history.replaceState(null, "", u); } $("#phBtn").focus(); };
+    const k = (e) => { if (e.key === "Escape") close(); };
+    addEventListener("keydown", k); $("#phX").onclick = close; $("#phX").focus();
+    $("#phOv").addEventListener("click", (e) => { if (e.target.id === "phOv") close(); });
+  }
+  addEventListener("message", (e) => { if (e.data && e.data.nxHash && open && e.data.nxHash !== location.hash) { history.replaceState(null, "", e.data.nxHash); route(); } });
+  $("#phBtn").onclick = show;
+  if (q.get("view") === "phone" && !matchMedia("(max-width: 860px)").matches) show();
+})();
 }

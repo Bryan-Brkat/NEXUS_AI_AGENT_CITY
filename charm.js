@@ -66,12 +66,24 @@ window.CHARM = (() => {
   const SRCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const kp = (l, v) => `<div class="ckp"><span>${l}</span><b class="num">${v}</b></div>`;
   const NAV = [["charm", "Dashboard"], ["charm-contacts", "Contacts"], ["charm-network", "Network"], ["charm-graph", "Graph"], ["charm-website", "Website"], ["charm-labels", "Labels"], ["charm-architecture", "Architecture"]];
+  const MI = {
+    dash: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="3.5" y="3.5" width="7.5" height="9" rx="2"/><rect x="13" y="3.5" width="7.5" height="5.5" rx="2"/><rect x="3.5" y="14.5" width="7.5" height="6" rx="2"/><rect x="13" y="11" width="7.5" height="9.5" rx="2"/></svg>',
+    ppl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c.8-3.8 3.8-5.8 7.5-5.8s6.7 2 7.5 5.8"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    graph: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="2.6"/><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18.5" cy="18" r="2"/><path d="m6.6 7.3 3.4 3M17.4 7.3 14 10.3M7.5 17.6l2.6-3.6M16.9 16.5 14 13.8"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="12" r="2"/></svg>' };
+  const MTAB = [["charm", "Dashboard", MI.dash], ["charm-contacts", "Contacts", MI.ppl], ["charm-network", "Network", MI.cal], ["charm-graph", "Graph", MI.graph]];
   function shell(el, route, title, sub, right, body) {
     const navOn = route.startsWith("charm-c-") ? "charm-contacts" : /grouped|connections/.test(route) ? "charm-graph" : route;
     el.innerHTML = `<div class="ch"><div class="wrap">
       <div class="chtop"><a class="back" href="${route === "charm" ? "#room-nw" : route.startsWith("charm-c-") ? "#charm-contacts" : "#charm"}" aria-label="Back">${BACK}</a>${LOGO}<h1>${title}</h1><span class="sub">${sub}</span><div class="right">${right || ""}${BRAND}</div></div>
       <nav class="chnav" aria-label="Charm">${NAV.map(([r, l]) => `<a href="#${r}" ${r === navOn ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-      ${body}<p class="demo" style="margin-top:18px"><b>Demo</b>Sample people and events · not real contacts</p></div></div>`;
+      ${body}<p class="demo" style="margin-top:18px"><b>Demo</b>Sample people and events · not real contacts</p></div></div>
+      <nav class="mtab" aria-label="Charm">${MTAB.map(([r, l, ic]) => `<a href="#${r}" ${r === navOn ? 'aria-current="page"' : ""}>${ic}<span>${l}</span></a>`).join("")}
+        <button ${["charm-website", "charm-labels", "charm-architecture"].includes(navOn) ? 'aria-current="page"' : ""} id="mMore" aria-expanded="false" aria-controls="mSheet">${MI.more}<span>More</span></button></nav>
+      <div class="msheet" id="mSheet" hidden><a href="#charm-website">Website stats</a><a href="#charm-labels">Labels</a><a href="#charm-architecture">Architecture</a><a href="#room-nw">Back to Nexus</a></div>`;
+    const mb = $("#mMore", el), ms = $("#mSheet", el);
+    mb.onclick = () => { const o = ms.hidden; ms.hidden = !o; mb.setAttribute("aria-expanded", o); };
     return $(".ch", el);
   }
 

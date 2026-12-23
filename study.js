@@ -29,11 +29,18 @@ window.STUDY = (() => {
   }
   const kp = (l, v) => `<div class="okp"><span>${l}</span><b class="num">${v}</b></div>`;
   const NAV = [["study", "Home"], ["study-mandarin", "Mandarin"], ["study-cards", "Flashcards"], ["study-cases", "Case Lab"], ["study-knowledge", "Knowledge"]];
+  const MI = [
+    '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3.2 2.8 11h2.7v9h5v-5.5h3V20h5v-9h2.7z"/></svg>',
+    '<svg viewBox="0 0 24 24"><text x="12" y="18.5" text-anchor="middle" font-size="17" font-weight="700" fill="currentColor" font-family="sans-serif">中</text></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3.5" width="13" height="16" rx="2.5"/><path d="M4 7v11.5A2.5 2.5 0 0 0 6.5 21H15"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="7" width="17" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>',
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.2 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.2-3.6-8.5s1-6.1 3.6-8.5z"/></svg>'];
   function shell(el, route, title, sub, right, body) {
     el.innerHTML = `<div class="sd"><div class="wrap"><div class="sdtop"><a class="back" href="${route === "study" ? "#room-up" : "#study"}" aria-label="Back">${BACK}</a><h1>${title}</h1><span class="sub">${sub}</span>
       <div class="right">${right || ""}<span class="opill">✓ Saved to your account</span></div></div>
       <nav class="sdnav" aria-label="Daily Study">${NAV.map(([r, l]) => `<a href="#${r}" ${r === route ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>${body}
-      <p class="demo" style="margin-top:18px"><b>Demo</b>Sample progress · not a real study account</p></div></div>`;
+      <p class="demo" style="margin-top:18px"><b>Demo</b>Sample progress · not a real study account</p></div></div>
+      <nav class="mtab" aria-label="Daily Study">${NAV.map(([r, l], i) => `<a href="#${r}" ${r === route ? 'aria-current="page"' : ""}>${MI[i]}<span>${l}</span></a>`).join("")}</nav>`;
     return $(".sd", el);
   }
   const doneToday = () => (S.newDone >= 8 ? 1 : 0) + (S.checks.speak ? 1 : 0) + (S.listened ? 1 : 0);
