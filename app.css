@@ -486,11 +486,8 @@ th.r,td.r{text-align:right}
 /* ===================== phone-only pieces (hidden on desktop) ===================== */
 .mhead,.dcards,.mtab,.msheet,.nav .ml,.needpanel .ic span{display:none}
 /* phone preview on desktop */
-.phbtn{position:fixed;right:22px;bottom:22px;z-index:40;height:40px;padding:0 16px 0 12px;border-radius:20px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;
-  background:var(--glass-hi);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .16s var(--ease),border-color .2s ease}
-.phbtn svg{width:18px;height:18px;color:#7BF0D9}
-.phbtn:active{transform:scale(.97)}
-@media (hover:hover){.phbtn:hover{border-color:rgba(47,216,184,.5)}}
+.phbtn{margin-bottom:10px}
+.phbtn svg{color:#7BF0D9}
 .phov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;gap:56px;background:rgba(3,6,12,.72);backdrop-filter:blur(10px);opacity:0;transition:opacity .25s ease}
 .phov.on{opacity:1}
 .phside{max-width:220px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
@@ -606,4 +603,43 @@ html.framed[data-app=study],html.framed[data-app=study] body{background:#26262f}
   .msheet[hidden]{display:none}
   .msheet a{padding:13px 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
   .msheet a+a{border-top:1px solid rgba(255,255,255,.06)}
+}
+/* phone home v2: whole city fits the screen, as in the mockup */
+@media (max-width: 860px){
+  .home .viewport{height:61vw;min-height:0;max-height:none;overflow:hidden;margin:6px 0 0}
+  .home .stage{height:100%;width:113.5vw!important;margin-left:-6.75vw}
+  .home .stage .art{width:100%;height:100%}
+  .home .hint{display:none}
+  .home .chip{font-size:9px;padding:2px 6px 2px 3px;gap:4px;border-radius:7px}
+  .home .chip .gl{width:14px;height:14px;border-radius:4px}
+  .home .chip .gl svg{width:9px;height:9px}
+  .home .chip .need{min-width:13px;height:13px;font-size:8.5px;border-radius:4px;padding:0 3px}
+  .home .chip .st{width:6px;height:6px}
+  .home .dcards{gap:9px;padding:14px 16px 2px}
+  .dcard{position:relative;width:calc((100vw - 50px) / 3.1);padding:11px 11px 10px;border-radius:16px}
+  .dcard .dh{font-size:13px;gap:6px}
+  .dcard .gl{width:22px;height:22px}
+  .dcard .gl svg{width:12px;height:12px}
+  .dcard .dmore{position:absolute;right:10px;top:9px;font-style:normal;color:var(--muted);letter-spacing:1px;font-size:12px}
+  .dcard b{font-size:32px;margin:10px 0 8px}
+  .dcard small{display:inline-block;padding:3px 8px;border-radius:9px;background:rgba(255,255,255,.1);font-size:11px;color:var(--ink)}
+  .home .needpanel .item{padding:14px 12px 14px 14px}
+  .home .needpanel .ic[data-act=approve]{color:var(--ink);background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.1)}
+}
+@media (max-width: 860px){
+  .home .needpanel .item{padding:11px 10px 11px 14px;margin-bottom:8px;border-radius:14px}
+  .home .needpanel .item .t b{font-size:14px;white-space:nowrap}
+  .home .needpanel .ic{height:30px;font-size:12.5px}
+  .dcard b{font-size:30px;margin:8px 0 7px}
+}
+@media (max-width: 860px){
+  .home .viewport{height:calc(100vw / 1.8623)}
+  .home .stage{width:100vw!important;margin-left:0}
+}
+@media (max-width: 860px){
+  #qo.mcq{grid-template-columns:1fr 1fr!important}
+  .qbar .search{flex:1 1 100%}
+  .ch .tools2 .chsearch{flex:1 1 100%;max-width:none;margin-left:0!important}
+  .sdtop .right{flex-wrap:wrap;margin-left:0;width:100%}
+  .opill{white-space:nowrap}
 }

@@ -108,7 +108,7 @@ function viewHome(el) {
   function cards() {
     $("#dcards", el).innerHTML = W.map((w) => { const A = D.AGENTS[w.id], n = needCount(w.id), on = S.running[w.id], wk = A.filter((a) => a.st === "working").length;
       const [v, l] = !on ? [A.length, "Paused"] : n ? [n, n === 1 ? "Needs you" : "Need you"] : [wk || A.length, wk ? "Working" : "Idle"];
-      return `<a class="dcard ${on ? "" : "off"}" href="#room-${w.id}" style="--c:${w.c}"><span class="dh"><span class="gl">${icon(w.id)}</span>${w.name}</span><b class="num">${v}</b><small>${l}</small></a>`; }).join("");
+      return `<a class="dcard ${on ? "" : "off"}" href="#room-${w.id}" style="--c:${w.c}"><span class="dh"><span class="gl">${icon(w.id)}</span>${w.name}</span><i class="dmore" aria-hidden="true">···</i><b class="num">${v}</b><small>${l}</small></a>`; }).join("");
   }
   renderNeeds();
   $("#needToggle", el).addEventListener("click", () => { S.needsHidden = !S.needsHidden; $("#needPanel", el).classList.toggle("hid", S.needsHidden); $("#needToggle", el).setAttribute("aria-expanded", !S.needsHidden);
@@ -560,7 +560,7 @@ route();
     addEventListener("hashchange", () => { try { parent.postMessage({ nxHash: location.hash }, "*"); } catch (_) {} });
     return;
   }
-  document.body.insertAdjacentHTML("beforeend", `<button class="phbtn" id="phBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>Phone view</button>`);
+  $(".rail .me").insertAdjacentHTML("beforebegin", `<button class="nav phbtn" id="phBtn" aria-haspopup="dialog" title="See the demo on a phone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.5 18.5h3"/></svg>Phone</button>`);
   let open = false;
   function show() {
     if (open) return; open = true;
