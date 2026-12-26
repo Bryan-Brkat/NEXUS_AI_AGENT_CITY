@@ -16,4 +16,4 @@ Everything here uses **sample data**. Nothing is connected to real accounts, and
 - **Rooms:** one per workstream. Click an agent's building to see what it's doing, change how much it may do alone, message it or pause it.
 
 ## How it's built
-Plain HTML, CSS and JavaScript, no build step: `index.html`, `app.css`, `app.js` (screens and routing) and `data.js` (the sample data). City and room artwork in `assets/`.
+Plain HTML, CSS and JavaScript, no build step: `index.html`, `app.css`, `app.js` (screens and routing), `city.js` (the live city: a seamless 24-second loop drawn on a canvas) and `data.js` (the sample data). City and room artwork in `assets/`.
